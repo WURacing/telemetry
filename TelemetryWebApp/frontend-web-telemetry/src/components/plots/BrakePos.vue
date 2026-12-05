@@ -17,9 +17,6 @@ import {
   FastLineRenderableSeries,
   XyDataSeries,
   SciChartJSDarkTheme,
-  ZoomPanModifier,
-  ZoomExtentsModifier,
-  MouseWheelZoomModifier,
   RolloverModifier
 } from "scichart";
 
@@ -46,31 +43,39 @@ onMounted(async () => {
 
   const { wasmContext, sciChartSurface: surface } = await SciChartSurface.create("scichart-brakes", {
     theme: new SciChartJSDarkTheme(),
-    title: "Brake Pressure",
-    titleStyle: { fontSize: 24 }
   });
   sciChartSurface = surface;
   brakeDataSeries = new XyDataSeries(wasmContext);
 
   sciChartSurface.renderableSeries.add(new FastLineRenderableSeries(wasmContext, {
-    stroke: "red",
-    strokeThickness: 3,
+    stroke: "#ef4444", // Sleek red matching your theme
+    strokeThickness: 2.5,
     opacity: 1,
     dataSeries: brakeDataSeries,
   }));
 
-  sciChartSurface.xAxes.add(new NumericAxis(wasmContext, { autoRange: EAutoRange.Always, drawLabels: false }));
+  // X Axis (Time / Samples) - Minimalist & clean
+  sciChartSurface.xAxes.add(new NumericAxis(wasmContext, {
+    autoRange: EAutoRange.Always,
+    drawLabels: false,
+    drawMajorGridLines: false,
+    drawMinorGridLines: false,
+  }));
+
+  // Y Axis - Locked to config range with sleek dark styling
   sciChartSurface.yAxes.add(new NumericAxis(wasmContext, {
     axisTitle: cfg.yUnit,
     autoRange: EAutoRange.Never,
-    visibleRange: new NumberRange(cfg.yMin, cfg.yMax),
+    visibleRange: new NumberRange(cfg.yMin || 0, cfg.yMax),
+    drawMajorGridLines: true,
+    majorGridLineStyle: { stroke: "#1f2937", strokeThickness: 1 },
+    drawMinorGridLines: false,
+    labelStyle: { color: "#9ca3af", fontSize: 10 },
   }));
 
+  // Only keep RolloverModifier for hover inspection; zoom/pan/scroll removed to lock the charts
   const modifierGroup = chartSyncService.modifierGroupId;
   sciChartSurface.chartModifiers.add(
-    new ZoomPanModifier({ modifierGroup }),
-    new MouseWheelZoomModifier({ modifierGroup }),
-    new ZoomExtentsModifier({ modifierGroup }),
     new RolloverModifier({ modifierGroup })
   );
 
